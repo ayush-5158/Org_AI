@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from app.routers.auth import router as auth_router
-
+from app.routers.organization import router as org_router
 
 app = FastAPI(
     title="OrgAI",
@@ -9,6 +9,8 @@ app = FastAPI(
     version="1.0.0"
 )
 app.include_router(auth_router)
+app.include_router(org_router)
+
 
 
 @app.get("/")

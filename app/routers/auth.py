@@ -65,7 +65,7 @@ def me(current_user : User = Depends(get_current_user)):
     return current_user
 
 @router.get("/admin")
-def admin(current_user : User = Depends(require_role[ADMIN])):
+def admin(current_user : User = Depends(require_role([ADMIN]))):
     return {
         "message":"Welcome Admin",
         "username":current_user.username,

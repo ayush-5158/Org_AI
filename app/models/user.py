@@ -1,4 +1,4 @@
-from sqlalchemy import Column,Integer,String,Boolean
+from sqlalchemy import Column,Integer,String,Boolean,ForeignKey
 from app.database.connection import Base
 
 class User(Base):
@@ -10,3 +10,5 @@ class User(Base):
     hashed_password = Column(String(255),nullable=False)
     is_active = Column(Boolean,default=True)
     role = Column(String(20),default="employee",nullable=False)
+    organization_id = Column(Integer,ForeignKey("organizations.id"),nullable=True)
+    
