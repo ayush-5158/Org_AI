@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database.connection import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate, UserRead
-from app.core.security import hash_password
+from app.schemas.user import UserCreate, UserRead,UserLogin,Token
+from app.core.security import hash_password,verify_password,create_access_token
 
 router = APIRouter(
     prefix="/auth",
@@ -33,3 +33,25 @@ def register_user(user:UserCreate, db : Session = Depends(get_db)):
     db.refresh(new_user)
 
     return new_user
+
+
+@router.post("/login",response_model=Token)
+def login(user : UserLogin, db : Session = Depends(get_db)):
+
+    find_user = db.query(User).filter(User.email == user.email).first()
+
+    if not find_user:
+        raise HTTPException(status_code=401,detail="Invalid Credentials.")
+
+    verification = verify_password(user.password,find_user.hashed_password)
+
+    if not verification:
+        raise HTTPException(status_code=401,detail="Invalid Credentials.")
+
+    token = create_access_token({"sub":str(find_user.id)})
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
+
