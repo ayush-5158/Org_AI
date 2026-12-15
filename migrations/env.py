@@ -7,6 +7,8 @@ from alembic import context
 import os
 from app.models.user import User
 from app.models.organization import Organizations
+from app.models.project import Projects
+
 from app.database.connection import Base
 
 load_dotenv()
