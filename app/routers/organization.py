@@ -1,13 +1,13 @@
 from fastapi import APIRouter, Depends,HTTPException
-from app.schemas.organization import OrganizationRead,OrganizationCreate
+from app.schemas.organization import OrganizationRead,OrganizationCreate,OrganizationMemberRead
 from sqlalchemy.orm import Session
 from app.database.connection import get_db
 from app.models.organization import Organizations
 from app.models.user import User
-from app.core.roles import ADMIN
+from app.core.roles import ADMIN,EMPLOYEE
 from app.core.dependencies import get_current_user
 from app.core.dependencies import require_role
-
+from typing import List
 
 
 router = APIRouter(
@@ -60,3 +60,41 @@ def update_organization(updates:OrganizationCreate,current_user : User = Depends
     db.commit()
     db.refresh(org)
     return org
+
+@router.get("/members",response_model=List[OrganizationMemberRead])
+def get_members(current_user : User = Depends(get_current_user), db : Session = Depends(get_db)):
+    org_id = current_user.organization_id
+    if org_id is None:
+        raise HTTPException(status_code=404,detail="org not found")
+
+    members = db.query(User).filter(User.organization_id == org_id).all()
+
+    return members
+
+@router.delete("/delete")
+def delete(current_user : User = Depends(require_role([ADMIN])),db : Session = Depends(get_db)):
+    org_id = current_user.organization_id
+    if org_id is None:
+        raise HTTPException(status_code=404,detail="org not found")
+
+    org = db.query(Organizations).filter(Organizations.id == org_id).first()
+
+    if org is None:
+        raise HTTPException(status_code=404,detail="org not found")
+    
+    members = db.query(User).filter(User.organization_id == org_id).all()
+    try:
+        for member in members:
+            member.role = EMPLOYEE
+            member.organization_id = None
+
+        db.delete(org)
+        db.commit()
+
+        return {
+            "message":"Organisation Deleted Successfully"
+        }
+    except Exception:
+        db.rollback()
+        raise
+

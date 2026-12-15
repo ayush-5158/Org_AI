@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel,EmailStr
 from datetime import datetime
 from typing import Optional
 
@@ -17,3 +17,13 @@ class OrganizationRead(BaseModel):
         'from_attributes' : True
     }
 
+class OrganizationMemberRead(BaseModel):
+    id : int
+    username : str
+    email : EmailStr
+    role : str
+    is_active : bool
+
+    model_config = {
+        'from_attributes':True
+    }
